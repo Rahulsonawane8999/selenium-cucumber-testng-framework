@@ -62,6 +62,11 @@ public class ProductSteps {
         Assert.assertFalse(details.getDescription().isBlank(), "Product description is empty");
     }
 
+    @When("the user adds the product to the cart from the details page")
+    public void theUserAddsFromDetailsPage() {
+        context.productDetailsPage().addToCart();
+    }
+
     @When("the user goes back to the products page")
     public void theUserGoesBackToProducts() {
         context.productDetailsPage().backToProducts();

@@ -42,6 +42,11 @@ public class CheckoutSteps {
         context.checkoutInformationPage().cancel();
     }
 
+    @When("the user cancels on the overview page")
+    public void theUserCancelsOnOverview() {
+        context.checkoutOverviewPage().cancel();
+    }
+
     @When("the user finishes the order")
     public void theUserFinishesTheOrder() {
         context.checkoutOverviewPage().finish();
@@ -77,6 +82,12 @@ public class CheckoutSteps {
     public void theOrderConfirmationHeaderShouldBe(String expectedHeader) {
         Assert.assertEquals(context.checkoutCompletePage().getConfirmationHeader(), expectedHeader,
                 "Order confirmation header mismatch");
+    }
+
+    @Then("the order confirmation text should be {string}")
+    public void theOrderConfirmationTextShouldBe(String expectedText) {
+        Assert.assertEquals(context.checkoutCompletePage().getConfirmationText(), expectedText,
+                "Order confirmation text mismatch");
     }
 
     @Then("the checkout error message should be {string}")

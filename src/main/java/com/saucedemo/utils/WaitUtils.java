@@ -34,8 +34,4 @@ public final class WaitUtils {
     public boolean urlContains(String fragment) {
         return wait.until(ExpectedConditions.urlContains(fragment));
     }
-
-    public boolean invisible(By locator) {
-        return wait.until(ExpectedConditions.invisibilityOfElementLocated(locator));
-    }
 }

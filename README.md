@@ -112,14 +112,14 @@ selenium-cucumber-testng-framework
 
 ## Test coverage
 
-**25 automated scenarios** in 4 features. Tags: `@smoke`, `@regression`, `@e2e`, `@login`, `@products`, `@cart`, `@checkout`.
+**28 automated scenarios** (144 Gherkin steps executed, 42 unique step definitions) in 4 features. Tags: `@smoke`, `@regression`, `@e2e`, `@login`, `@products`, `@cart`, `@checkout`.
 
 | Feature | Scenarios | What is verified |
 |---|---|---|
-| **Login** (9) | Valid login, locked-out user, 4 invalid/missing credential combinations (Scenario Outline), logout, direct URL access without login | Redirect, page title, exact error messages, session protection |
+| **Login** (8) | Valid login, locked-out user, 4 invalid/missing credential combinations (Scenario Outline), logout, direct URL access without login | Redirect, page title, exact error messages, session protection |
 | **Products** (6) | Product count, sort Name A→Z / Z→A, Price low→high / high→low, product details | Sorting correctness (list compare), details price = inventory price |
-| **Cart** (5) | Add one, add many (DataTable), remove from cart, remove from inventory, continue shopping | Cart badge count, button state, cart contents |
-| **Checkout** (6) | Full end-to-end purchase, 3 mandatory-field validations (Scenario Outline), cancel, back home | Item total = sum of prices, **Total = Item total + Tax**, confirmation message, cart cleared |
+| **Cart** (7) | Add one, add many (DataTable), add from product details page, remove from cart, remove from inventory, Reset App State, continue shopping | Cart badge count, button state, cart contents |
+| **Checkout** (7) | Full end-to-end purchase, 3 mandatory-field validations (Scenario Outline), cancel on information page, cancel on overview page, back home | Item total = sum of prices, **Total = Item total + Tax**, confirmation header and text, cart cleared |
 
 ---
 
@@ -149,6 +149,9 @@ mvn clean test -Dbrowser=edge
 # (red = click/type, green = verification) with a short pause
 mvn clean test -Dsuite=testng-demo.xml -Dheadless=false -Ddemo.mode=true
 
+# Duplicate-code check (PMD copy-paste detector)
+mvn pmd:cpd-check
+
 # Re-run only the scenarios that failed in the last run
 mvn test -Dsuite=testng-rerun.xml
 ```
@@ -172,7 +175,7 @@ After a run, the reports are in `test-output/`:
 | Failed scenarios list (for rerun) | `test-output/failed_scenarios.txt` |
 | Execution log | `logs/automation.log` |
 
-A **real run's report is committed** in [`sample-reports/`](sample-reports): 25/25 scenarios passed. Download the folder and open `SparkReport.html` in a browser, or open `PdfReport.pdf`.
+A **real run's report is committed** in [`sample-reports/`](sample-reports): 28/28 scenarios passed. Download the folder and open `SparkReport.html` in a browser, or open `PdfReport.pdf`.
 
 ![Extent dashboard](docs/images/extent-dashboard.png)
 ![Extent scenario with screenshot](docs/images/extent-scenario.png)
@@ -193,6 +196,7 @@ A **real run's report is committed** in [`sample-reports/`](sample-reports): 25/
 - **Data-driven tests:** Scenario Outlines with Examples tables, and Cucumber DataTables.
 - **Exact money checks:** prices are parsed to `BigDecimal` to verify totals and tax without floating-point errors.
 - **Demo mode:** highlights each element and pauses, so you can walk someone through a run live.
+- **No duplicate or unused code:** every Gherkin step matches exactly one step definition, every step definition is used, and the PMD copy-paste detector finds no duplicated blocks.
 - **Logging:** Log4j2 writes to the console and to a file.
 
 ---

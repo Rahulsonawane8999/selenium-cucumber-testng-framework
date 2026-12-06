@@ -82,8 +82,4 @@ public abstract class BasePage {
     public String getPageTitle() {
         return text(PAGE_TITLE);
     }
-
-    public String getCurrentUrl() {
-        return driver.getCurrentUrl();
-    }
 }

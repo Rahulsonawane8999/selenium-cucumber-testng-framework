@@ -44,6 +44,22 @@ Feature: Shopping cart
     Then the cart badge should show 0
     And the button for "Sauce Labs Onesie" should change to "Add to cart"
 
+  Scenario: Add a product to the cart from the product details page
+    When the user opens the product details of "Sauce Labs Bolt T-Shirt"
+    And the user adds the product to the cart from the details page
+    Then the cart badge should show 1
+    When the user opens the cart
+    Then the cart should contain only the following products:
+      | Sauce Labs Bolt T-Shirt |
+
+  Scenario: Reset App State from the menu empties the cart
+    Given the user adds the following products to the cart:
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+    And the cart badge should show 2
+    When the user resets the app state from the menu
+    Then the cart badge should show 0
+
   Scenario: Continue shopping from the cart keeps the items
     Given the user adds "Sauce Labs Fleece Jacket" to the cart
     And the user opens the cart

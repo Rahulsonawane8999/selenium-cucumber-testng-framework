@@ -10,7 +10,7 @@
 >
 > **Hooks** open and close the browser for every scenario and attach screenshots on failure. Reporting uses **Extent Reports** (HTML dashboard and PDF) plus the Cucumber HTML/JSON reports. Failed scenarios are written to a rerun file and can be re-executed with a separate runner.
 >
-> It covers **25 scenarios** across login, product sorting, cart and checkout, including a full end-to-end order with price and tax calculations. It runs on **GitHub Actions** on every push, nightly, and on demand with selectable tags and browser."
+> It covers **28 scenarios** across login, product sorting, cart and checkout, including a full end-to-end order with price and tax calculations. It runs on **GitHub Actions** on every push, nightly, and on demand with selectable tags and browser."
 
 ---
 
@@ -77,13 +77,26 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR, nightly by cron, an
 - **Flaky waits:** I replaced implicit waits with explicit waits only.
 - **Flaky test in CI (StaleElementReferenceException):** after clicking "Back to products", the check sometimes found an element from the *previous* page just before navigation finished. I fixed it by waiting for the URL to change first, then for an element that only exists on the products page (`inventory-list`). I verified the fix with 5 consecutive green runs.
 
+**Q: Did you check for duplicate steps or duplicate code?**
+Yes, in four ways:
+1. **Duplicate step definitions:** Cucumber itself fails the run with `DuplicateStepDefinitionException` if two methods have the same expression, and with `AmbiguousStepDefinitionsException` if one Gherkin line matches two methods. The suite runs green, so there are none.
+2. **Undefined steps:** a dry run (`-Dcucumber.execution.dry-run=true`) checks every Gherkin line has a step definition without opening a browser.
+3. **Unused steps/methods:** I checked that every one of the 42 step definitions is used by at least one Gherkin line, and every public page method is called. I removed the dead helpers I found and added scenarios for the rest, which also raised coverage.
+4. **Duplicate code:** PMD's copy-paste detector (`mvn pmd:cpd-check`) reports no duplicated blocks.
+
+Reuse is intentional: 102 Gherkin lines map to only 42 methods. For example, "the user opens the cart" is reused in 10 places and "the cart badge should show {int}" in 11. Steps are parameterised (`{string}`, `{int}`) instead of copied, and common logic lives in `BasePage`, so nothing is written twice.
+
+**Q: Why is the Extent step count higher than Cucumber's?**
+Extent also lists `@After` hooks (the final screenshot) as an entry in each scenario, so it shows one extra entry per scenario. Cucumber's own count (144) is the real number of Gherkin steps.
+
 **Q: What would you add next?**
 API tests with REST Assured (e.g. create test data via API), Selenium Grid / Docker for scaling, Allure reports, retry analyzer for flaky tests, and visual testing.
 
 ---
 
 ## 4. Key numbers to remember
-- **25 scenarios**, 4 feature files, 9 page classes (including BasePage and HeaderComponent), 4 step-definition classes
-- **3 parallel threads**, full suite runs in about **40 seconds** headless
+- **28 scenarios**, **144 steps executed**, **42 step definitions** (each used, none duplicated), 4 feature files, 9 page classes (including BasePage and HeaderComponent), 4 step-definition classes
+- Functional coverage about **83%** (35 of 42 test conditions), **100%** of the purchase flow
+- **3 parallel threads**, full suite runs in about **45 seconds** headless
 - Reports: **Extent Spark HTML, Extent PDF, Cucumber HTML, Cucumber JSON**
 - Browsers: Chrome, Firefox, Edge

@@ -46,6 +46,11 @@ public class CartSteps {
         context.cartPage().continueShopping();
     }
 
+    @When("the user resets the app state from the menu")
+    public void theUserResetsAppState() {
+        context.header().resetAppState();
+    }
+
     @Then("the cart badge should show {int}")
     public void theCartBadgeShouldShow(int expectedCount) {
         Assert.assertEquals(context.header().getCartBadgeCount(), expectedCount, "Cart badge count mismatch");
@@ -60,7 +65,8 @@ public class CartSteps {
     @Then("the cart should contain only the following products:")
     public void theCartShouldContainOnly(List<String> expectedProducts) {
         List<String> actual = context.cartPage().getCartItemNames();
-        Assert.assertEquals(actual.size(), expectedProducts.size(), "Cart item count mismatch: " + actual);
+        Assert.assertEquals(context.cartPage().getCartItemCount(), expectedProducts.size(),
+                "Cart item count mismatch: " + actual);
         Assert.assertEquals(new HashSet<>(actual), new HashSet<>(expectedProducts), "Cart contents mismatch");
     }
 }
