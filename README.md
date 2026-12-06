@@ -74,6 +74,7 @@ selenium-cucumber-testng-framework
 ├── pom.xml                         # Dependencies & Surefire config
 ├── testng.xml                      # Main suite (parallel thread count)
 ├── testng-rerun.xml                # Suite to rerun only failed scenarios
+├── testng-demo.xml                 # Sequential suite for live demo runs
 ├── .github/workflows/ci.yml        # GitHub Actions pipeline
 ├── sample-reports/                 # Reports from a real run (open in browser)
 ├── docs/INTERVIEW_GUIDE.md         # How to explain this project in an interview
@@ -144,6 +145,10 @@ mvn clean test -Dcucumber.filter.tags="@checkout and not @e2e"
 mvn clean test -Dbrowser=firefox
 mvn clean test -Dbrowser=edge
 
+# Demo mode: visible browser, one scenario at a time, each element highlighted
+# (red = click/type, green = verification) with a short pause
+mvn clean test -Dsuite=testng-demo.xml -Dheadless=false -Ddemo.mode=true
+
 # Re-run only the scenarios that failed in the last run
 mvn test -Dsuite=testng-rerun.xml
 ```
@@ -187,6 +192,7 @@ A **real run's report is committed** in [`sample-reports/`](sample-reports): 25/
 - **Failed-scenario rerun:** the `rerun` plugin writes the failed scenarios, and `FailedTestRunner` re-executes them.
 - **Data-driven tests:** Scenario Outlines with Examples tables, and Cucumber DataTables.
 - **Exact money checks:** prices are parsed to `BigDecimal` to verify totals and tax without floating-point errors.
+- **Demo mode:** highlights each element and pauses, so you can walk someone through a run live.
 - **Logging:** Log4j2 writes to the console and to a file.
 
 ---

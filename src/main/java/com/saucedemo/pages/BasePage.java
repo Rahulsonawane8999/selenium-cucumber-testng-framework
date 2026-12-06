@@ -1,7 +1,9 @@
 package com.saucedemo.pages;
 
+import com.saucedemo.config.ConfigReader;
 import com.saucedemo.utils.WaitUtils;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -11,6 +13,8 @@ import org.openqa.selenium.WebElement;
  */
 public abstract class BasePage {
 
+    private static final String ACTION_COLOR = "red";
+    private static final String VERIFY_COLOR = "limegreen";
     private static final By PAGE_TITLE = By.cssSelector("[data-test='title']");
 
     protected final WebDriver driver;
@@ -22,17 +26,42 @@ public abstract class BasePage {
     }
 
     protected void click(By locator) {
-        wait.clickable(locator).click();
+        WebElement element = wait.clickable(locator);
+        highlight(element, ACTION_COLOR);
+        element.click();
     }
 
     protected void type(By locator, String text) {
         WebElement element = wait.visible(locator);
+        highlight(element, ACTION_COLOR);
         element.clear();
         element.sendKeys(text);
     }
 
     protected String text(By locator) {
-        return wait.visible(locator).getText().trim();
+        WebElement element = wait.visible(locator);
+        highlight(element, VERIFY_COLOR);
+        return element.getText().trim();
+    }
+
+    /**
+     * Demo mode (-Ddemo.mode=true): outlines the element (red = action, green = verification)
+     * and pauses so a person can follow the test visually. No effect in normal runs.
+     */
+    protected void highlight(WebElement element, String color) {
+        if (!ConfigReader.getBoolean("demo.mode")) {
+            return;
+        }
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center'});"
+                        + "arguments[0].style.outline='4px solid " + color + "';"
+                        + "arguments[0].style.outlineOffset='2px';", element);
+        try {
+            Thread.sleep(ConfigReader.getInt("demo.delay.ms"));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        ((JavascriptExecutor) driver).executeScript("arguments[0].style.outline='';", element);
     }
 
     protected boolean isDisplayed(By locator) {

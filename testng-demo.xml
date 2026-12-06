@@ -1,0 +1,9 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Runs scenarios one at a time (no parallelism) - use with -Dheadless=false -Ddemo.mode=true -->
+<suite name="SauceDemo Demo Run" data-provider-thread-count="1">
+    <test name="Cucumber BDD Tests - sequential">
+        <classes>
+            <class name="com.saucedemo.runners.TestRunner"/>
+        </classes>
+    </test>
+</suite>
