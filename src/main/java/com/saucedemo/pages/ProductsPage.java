@@ -3,6 +3,7 @@ package com.saucedemo.pages;
 import com.saucedemo.utils.PriceUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
@@ -13,7 +14,7 @@ import java.util.List;
 /** Inventory page shown after a successful login. */
 public class ProductsPage extends BasePage {
 
-    private static final By INVENTORY_CONTAINER = By.cssSelector("[data-test='inventory-container']");
+    private static final By INVENTORY_LIST = By.cssSelector("[data-test='inventory-list']");
     private static final By INVENTORY_ITEM = By.cssSelector("[data-test='inventory-item']");
     private static final By ITEM_NAME = By.cssSelector("[data-test='inventory-item-name']");
     private static final By ITEM_PRICE = By.cssSelector("[data-test='inventory-item-price']");
@@ -24,8 +25,14 @@ public class ProductsPage extends BasePage {
         super(driver);
     }
 
+    /** Waits for the URL first, so an element from the previous page is never matched. */
     public boolean isLoaded() {
-        return wait.urlContains("inventory.html") && isDisplayed(INVENTORY_CONTAINER);
+        try {
+            wait.urlContains("inventory.html");
+        } catch (TimeoutException e) {
+            return false;
+        }
+        return waitUntilVisible(INVENTORY_LIST);
     }
 
     public int getProductCount() {

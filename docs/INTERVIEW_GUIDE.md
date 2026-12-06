@@ -75,6 +75,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR, nightly by cron, an
 - **Parallel runs sharing a driver:** solved with ThreadLocal.
 - **Finding a product's button among 6 similar cards:** I locate the product card by its name, then find the button inside that card (scoped search), instead of using fragile indexed XPaths.
 - **Flaky waits:** I replaced implicit waits with explicit waits only.
+- **Flaky test in CI (StaleElementReferenceException):** after clicking "Back to products", the check sometimes found an element from the *previous* page just before navigation finished. I fixed it by waiting for the URL to change first, then for an element that only exists on the products page (`inventory-list`). I verified the fix with 5 consecutive green runs.
 
 **Q: What would you add next?**
 API tests with REST Assured (e.g. create test data via API), Selenium Grid / Docker for scaling, Allure reports, retry analyzer for flaky tests, and visual testing.

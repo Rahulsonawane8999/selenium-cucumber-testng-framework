@@ -48,6 +48,6 @@ public class LoginPage extends BasePage {
     }
 
     public boolean isLoginPageDisplayed() {
-        return isDisplayed(LOGO) && isDisplayed(LOGIN_BUTTON);
+        return waitUntilVisible(LOGIN_BUTTON) && isDisplayed(LOGO);
     }
 }

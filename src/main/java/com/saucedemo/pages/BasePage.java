@@ -4,6 +4,7 @@ import com.saucedemo.config.ConfigReader;
 import com.saucedemo.utils.WaitUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -62,6 +63,16 @@ public abstract class BasePage {
             Thread.currentThread().interrupt();
         }
         ((JavascriptExecutor) driver).executeScript("arguments[0].style.outline='';", element);
+    }
+
+    /** Waits up to the explicit timeout for the element; returns false instead of throwing. */
+    protected boolean waitUntilVisible(By locator) {
+        try {
+            wait.visible(locator);
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     protected boolean isDisplayed(By locator) {
