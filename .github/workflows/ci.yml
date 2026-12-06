@@ -1,0 +1,57 @@
+name: UI Automation Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Cucumber tags to run (e.g. @smoke, @checkout, not @ignore)"
+        required: false
+        default: "not @ignore"
+      browser:
+        description: "Browser"
+        required: false
+        default: "chrome"
+        type: choice
+        options: [chrome, firefox]
+  schedule:
+    # Nightly regression at 02:00 IST (20:30 UTC)
+    - cron: "30 20 * * *"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Run tests (headless)
+        run: >
+          mvn -B test
+          -Dheadless=true
+          -Dbrowser=${{ github.event.inputs.browser || 'chrome' }}
+          "-Dcucumber.filter.tags=${{ github.event.inputs.tags || 'not @ignore' }}"
+
+      - name: Re-run failed scenarios
+        if: failure()
+        run: mvn -B test -Dsuite=testng-rerun.xml -Dheadless=true
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            test-output/
+            logs/
+          retention-days: 14
